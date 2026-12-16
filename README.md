@@ -343,3 +343,95 @@ L'aplicació mostra «Podcast de la colla» amb l'Episodi 1 i l'Episodi 2. Quan 
 - Per veure quanta gent escolta: `http://localhost:8000/admin/stats` (usuari `admin`, contrasenya a `.env`).
 - Per afegir un episodi: deixa el WAV a `material/`, afegeix-lo a `eines/converteix.sh` i a `eines/genera-rss.py` i executa `sh eines/converteix.sh`. Així el `length` de l'RSS sempre coincidirà amb el fitxer.
 - Si una aplicació de podcasts no veu els episodis, comprova que l'`enclosure` té una URL completa (amb `http://`) i que respon `200`.
+
+## RA8 · Vídeo
+
+> Change: `podcast-rss`
+
+| Servei | Imatge | IP | Port |
+|---|---|---|---|
+| web | `nginx:1.27-alpine` | 172.30.0.50 | 8081:80 |
+
+### Com funciona
+
+- **Conversió.** `material/video-original.mov` (H.264 1920×1080 amb àudio PCM) s'ha convertit a `serveis/web/public/fitxers/video.mp4`: vídeo H.264 (perfil high, CRF 21) a 1280×720, àudio AAC i `-movflags +faststart`. Aquesta última opció posa l'índex (`moov`) al principi del fitxer, i així el reproductor pot començar i saltar sense haver-lo de descarregar sencer.
+- **Canal.** `videos.xml` és un RSS amb una `enclosure` que apunta al vídeo (`video/mp4`, amb la seva mida).
+- **Servei.** nginx serveix el fitxer com a `video/mp4` i respon les peticions parcials (`Range`) amb `206 Partial Content`, que és el que demana el navegador quan arrossegues la barra del vídeo.
+
+### Proves
+
+Canals, capçaleres, petició parcial i format dels fitxers (`eines/comprova-podcast.sh`):
+
+<!-- proves/ra8-podcast-video.txt -->
+```console
+$ sh eines/comprova-podcast.sh
+
+$ curl -sI http://localhost:8081/podcast.xml
+HTTP/1.1 200 OK
+Content-Type: application/xml
+Content-Length: 1259
+Accept-Ranges: bytes
+
+$ curl -s http://localhost:8081/podcast.xml | grep -E '<title>|<enclosure'
+<title>Podcast de la colla</title>
+<title>Episodi 1</title>
+<enclosure url="http://localhost:8081/fitxers/episodi-1.mp3" length="153644" type="audio/mpeg"/>
+<title>Episodi 2</title>
+<enclosure url="http://localhost:8081/fitxers/episodi-2.mp3" length="159599" type="audio/mpeg"/>
+
+$ curl -s http://localhost:8081/videos.xml | grep -E '<title>|<enclosure'
+<title>Vídeos de la colla</title>
+<title>Vídeo de presentació</title>
+<enclosure url="http://localhost:8081/fitxers/video.mp4" length="3295253" type="video/mp4"/>
+
+$ curl -sI http://localhost:8081/fitxers/episodi-1.mp3
+HTTP/1.1 200 OK
+Content-Type: audio/mpeg
+Content-Length: 153644
+Accept-Ranges: bytes
+
+$ curl -sI http://localhost:8081/fitxers/episodi-2.mp3
+HTTP/1.1 200 OK
+Content-Type: audio/mpeg
+Content-Length: 159599
+Accept-Ranges: bytes
+
+$ curl -sI http://localhost:8081/fitxers/video.mp4
+HTTP/1.1 200 OK
+Content-Type: video/mp4
+Content-Length: 3295253
+Accept-Ranges: bytes
+
+$ curl -s -D - -o /dev/null -H 'Range: bytes=0-1023' http://localhost:8081/fitxers/video.mp4
+HTTP/1.1 206 Partial Content
+Content-Type: video/mp4
+Content-Length: 1024
+Content-Range: bytes 0-1023/3295253
+
+$ ffprobe -v error -show_entries stream=codec_name,sample_rate,channels,bit_rate -of compact serveis/web/public/fitxers/episodi-1.mp3 serveis/web/public/fitxers/episodi-2.mp3
+stream|codec_name=mp3|sample_rate=44100|channels=1|bit_rate=96000
+stream|codec_name=mp3|sample_rate=44100|channels=1|bit_rate=96000
+
+$ ffprobe -v error -show_entries stream=codec_name,width,height,sample_rate -of compact serveis/web/public/fitxers/video.mp4
+stream|codec_name=h264|width=1280|height=720
+stream|codec_name=aac|sample_rate=44100
+
+$ ordre dels blocs de video.mp4 (faststart: moov abans de mdat)
+ftyp -> moov -> free -> mdat
+```
+<!-- fi -->
+
+### Com s'hi accedeix
+
+- **Navegador:** obre `http://localhost:8081/#video` i prem ▶. Pots arrossegar la barra a qualsevol punt. També pots obrir directament `http://localhost:8081/fitxers/video.mp4`.
+- **VLC:** *Mitjà → Obre un flux de xarxa…* → `http://localhost:8081/fitxers/video.mp4`.
+- **mpv:** `mpv http://localhost:8081/fitxers/video.mp4`.
+- **Canal de vídeo:** `http://localhost:8081/videos.xml` a una aplicació de podcasts que accepti vídeo (VLC, gPodder).
+
+### Consells per a l'administració
+
+- Converteix sempre a MP4 amb H.264 + AAC i `+faststart`: és el format que reprodueixen tots els navegadors i el que es pot saltar sense esperar.
+- Si el vídeo no avança quan arrossegues la barra, comprova que `curl -H 'Range: bytes=0-1023'` torna `206`.
+- Després de tornar a convertir el vídeo, executa `python3 eines/genera-rss.py` (ja ho fa `converteix.sh`) perquè el `length` de `videos.xml` sigui correcte.
+- Els errors de nginx (404, 403) surten a `docker compose logs web`.
+- Si s'han de publicar vídeos grans, és millor servir-los des d'una carpeta fora del repositori.
