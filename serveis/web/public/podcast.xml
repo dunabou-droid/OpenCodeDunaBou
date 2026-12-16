@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Podcast de la colla</title>
+    <link>http://localhost:8081/</link>
+    <description>Programes gravats de la colla de colla.lab.</description>
+    <language>ca</language>
+    <itunes:author>La colla</itunes:author>
+    <itunes:category text="Leisure"/>
+    <itunes:explicit>false</itunes:explicit>
+    <item>
+      <title>Episodi 1</title>
+      <description>Primer programa del podcast de la colla.</description>
+      <guid isPermaLink="false">colla-lab-episodi-1.mp3</guid>
+      <pubDate>Mon, 14 Dec 2026 18:00:00 +0100</pubDate>
+      <enclosure url="http://localhost:8081/fitxers/episodi-1.mp3" length="153644" type="audio/mpeg"/>
+      <itunes:duration>00:00:13</itunes:duration>
+    </item>
+    <item>
+      <title>Episodi 2</title>
+      <description>Segon programa del podcast de la colla.</description>
+      <guid isPermaLink="false">colla-lab-episodi-2.mp3</guid>
+      <pubDate>Tue, 15 Dec 2026 18:00:00 +0100</pubDate>
+      <enclosure url="http://localhost:8081/fitxers/episodi-2.mp3" length="159599" type="audio/mpeg"/>
+      <itunes:duration>00:00:13</itunes:duration>
+    </item>
+  </channel>
+</rss>

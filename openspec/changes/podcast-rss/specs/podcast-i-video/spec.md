@@ -27,7 +27,7 @@ Cada episodi SHALL ser la conversió del WAV original a MP3 (`libmp3lame`, 96 kb
 - **THEN** la sortida és `stream|codec_name=mp3|sample_rate=44100|channels=1|bit_rate=96000`
 
 ### Requirement: Canal RSS de vídeo
-El servei `web` SHALL publicar `http://localhost:8081/videos.xml`, un RSS 2.0 amb un `item` el qual té una `enclosure` amb la URL completa del vídeo, la seva mida i `type="video/mp4"`.
+El servei `web` SHALL publicar `http://localhost:8081/videos.xml`, un RSS 2.0 amb un `item` que té una `enclosure` amb la URL completa del vídeo, la seva mida i `type="video/mp4"`.
 
 #### Scenario: El canal de vídeo té el vídeo
 - **WHEN** s'executa `curl -s http://localhost:8081/videos.xml | grep '<enclosure'`

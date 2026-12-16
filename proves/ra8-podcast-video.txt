@@ -1,0 +1,54 @@
+$ sh eines/comprova-podcast.sh
+
+$ curl -sI http://localhost:8081/podcast.xml
+HTTP/1.1 200 OK
+Content-Type: application/xml
+Content-Length: 1259
+Accept-Ranges: bytes
+
+$ curl -s http://localhost:8081/podcast.xml | grep -E '<title>|<enclosure'
+<title>Podcast de la colla</title>
+<title>Episodi 1</title>
+<enclosure url="http://localhost:8081/fitxers/episodi-1.mp3" length="153644" type="audio/mpeg"/>
+<title>Episodi 2</title>
+<enclosure url="http://localhost:8081/fitxers/episodi-2.mp3" length="159599" type="audio/mpeg"/>
+
+$ curl -s http://localhost:8081/videos.xml | grep -E '<title>|<enclosure'
+<title>Vídeos de la colla</title>
+<title>Vídeo de presentació</title>
+<enclosure url="http://localhost:8081/fitxers/video.mp4" length="3295253" type="video/mp4"/>
+
+$ curl -sI http://localhost:8081/fitxers/episodi-1.mp3
+HTTP/1.1 200 OK
+Content-Type: audio/mpeg
+Content-Length: 153644
+Accept-Ranges: bytes
+
+$ curl -sI http://localhost:8081/fitxers/episodi-2.mp3
+HTTP/1.1 200 OK
+Content-Type: audio/mpeg
+Content-Length: 159599
+Accept-Ranges: bytes
+
+$ curl -sI http://localhost:8081/fitxers/video.mp4
+HTTP/1.1 200 OK
+Content-Type: video/mp4
+Content-Length: 3295253
+Accept-Ranges: bytes
+
+$ curl -s -D - -o /dev/null -H 'Range: bytes=0-1023' http://localhost:8081/fitxers/video.mp4
+HTTP/1.1 206 Partial Content
+Content-Type: video/mp4
+Content-Length: 1024
+Content-Range: bytes 0-1023/3295253
+
+$ ffprobe -v error -show_entries stream=codec_name,sample_rate,channels,bit_rate -of compact serveis/web/public/fitxers/episodi-1.mp3 serveis/web/public/fitxers/episodi-2.mp3
+stream|codec_name=mp3|sample_rate=44100|channels=1|bit_rate=96000
+stream|codec_name=mp3|sample_rate=44100|channels=1|bit_rate=96000
+
+$ ffprobe -v error -show_entries stream=codec_name,width,height,sample_rate -of compact serveis/web/public/fitxers/video.mp4
+stream|codec_name=h264|width=1280|height=720
+stream|codec_name=aac|sample_rate=44100
+
+$ ordre dels blocs de video.mp4 (faststart: moov abans de mdat)
+ftyp -> moov -> free -> mdat
