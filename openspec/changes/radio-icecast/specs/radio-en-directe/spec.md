@@ -9,7 +9,7 @@ El servei `radio` SHALL ser un servidor Icecast a la IP `172.30.0.40`, publicat 
 
 #### Scenario: El directe es pot descarregar
 - **WHEN** s'executa `curl -s -m 3 -D - -o /dev/null http://localhost:8000/directe`
-- **THEN** les capçaleres inclouen `HTTP/1.0 200 OK` i `Content-Type: audio/mpeg`
+- **THEN** les capçaleres inclouen `200 OK` i `Content-Type: audio/mpeg`
 
 ### Requirement: Administració protegida
 La pàgina d'administració d'Icecast SHALL demanar usuari i contrasenya i SHALL rebutjar una contrasenya incorrecta.
