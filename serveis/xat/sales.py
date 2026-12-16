@@ -17,12 +17,14 @@ SALES = {
     "general":  ("General", "Per parlar tota la colla", True, 0, []),
     "avisos":   ("Avisos", "Avisos oficials: només hi escriu la marta", True, 50, []),
     "delegats": ("Delegats", "Sala privada dels delegats (només amb invitació)", False, 0, ["joan"]),
+    "conserge": ("Conserge", "Pregunta al conserge d'IA com funciona la plataforma", True, 0, []),
 }
 
 # Qui entra sol a cada sala en arrencar
 MEMBRES = {
-    "joan": ["general", "avisos"],
-    "laia": ["general", "avisos"],
+    "joan": ["general", "avisos", "conserge"],
+    "laia": ["general", "avisos", "conserge"],
+    "conserge": ["conserge"],
 }
 
 

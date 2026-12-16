@@ -27,4 +27,4 @@
 
 - Injecció d'instruccions des del xat → com a molt, una resposta equivocada: no té eines ni secrets.
 - Quota del nivell gratuït → el bot avisa a la sala i es pot tornar a provar.
-- La clau de l'API és a `.env` dins del repositori → el repositori és privat; cal per perquè Dockrates pugui engegar el servei.
+- La clau de l'API és a `.env` dins del repositori → el repositori és privat; cal perquè Dockrates pugui engegar el servei.

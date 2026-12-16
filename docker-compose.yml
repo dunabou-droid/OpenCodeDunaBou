@@ -13,6 +13,7 @@ services:
       MARTA_PASSWORD: ${MARTA_PASSWORD}
       JOAN_PASSWORD: ${JOAN_PASSWORD}
       LAIA_PASSWORD: ${LAIA_PASSWORD}
+      CONSERGE_PASSWORD: ${CONSERGE_PASSWORD}
     volumes:
       - ./serveis/xat:/config:ro
     ports:
@@ -54,6 +55,44 @@ services:
     networks:
       colla:
         ipv4_address: 172.30.0.12
+
+  ia:
+    image: ghcr.io/anomalyco/opencode:2.3.2
+    command: ["serve", "--hostname", "0.0.0.0", "--port", "4096"]
+    working_dir: /colla
+    environment:
+      OPENCODE_SERVER_PASSWORD: ${OPENCODE_SERVER_PASSWORD}
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY}
+    volumes:
+      # El conserge només veu això, i només en lectura
+      - ./README.md:/colla/README.md:ro
+      - ./openspec:/colla/openspec:ro
+      - ./.opencode/agents/conserge.md:/colla/.opencode/agents/conserge.md:ro
+    restart: unless-stopped
+    networks:
+      colla:
+        ipv4_address: 172.30.0.13
+
+  bot:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/bot/conserge_bot.py"]
+    environment:
+      MATRIX_URL: http://172.30.0.10:8008
+      CONSERGE_PASSWORD: ${CONSERGE_PASSWORD}
+      OPENCODE_URL: http://172.30.0.13:4096
+      OPENCODE_SERVER_PASSWORD: ${OPENCODE_SERVER_PASSWORD}
+      MODEL: google/gemini-3.5-flash-lite
+    volumes:
+      - ./serveis/bot:/bot:ro
+    depends_on:
+      xat:
+        condition: service_healthy
+      ia:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      colla:
+        ipv4_address: 172.30.0.14
 
   ## ---------- Ràdio (RA7) ----------
 

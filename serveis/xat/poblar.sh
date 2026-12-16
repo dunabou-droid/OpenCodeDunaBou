@@ -19,5 +19,6 @@ compte() {
 compte marta "$MARTA_PASSWORD" --admin
 compte joan  "$JOAN_PASSWORD"  --no-admin
 compte laia  "$LAIA_PASSWORD"  --no-admin
+compte conserge "$CONSERGE_PASSWORD" --no-admin
 
 python /config/sales.py
