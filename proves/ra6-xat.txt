@@ -1,0 +1,22 @@
+$ python3 eines/comprova-xat.py
+== Comptes
+[200] inici de sessió de marta (@marta:colla.lab)
+[200] inici de sessió de joan (@joan:colla.lab)
+[200] inici de sessió de laia (@laia:colla.lab)
+[403] inici de sessió de laia amb una contrasenya incorrecta -> M_FORBIDDEN: Invalid username or password
+
+== #general
+[200] joan escriu a #general
+
+== #avisos
+[200] marta escriu a #avisos
+[403] joan escriu a #avisos -> M_FORBIDDEN: You don't have permission to post that to the room. user_level (0) < send_level (50)
+
+== #delegats
+[403] laia entra a #delegats sense invitació -> M_FORBIDDEN: You are not invited to this room.
+[200] joan entra a #delegats amb invitació
+
+== Últims missatges de #general (vistos per laia)
+  @joan:colla.lab: Bon dia des del terminal
+  @joan:colla.lab: Bona tarda, colla!
+  @joan:colla.lab: Bona tarda, colla!

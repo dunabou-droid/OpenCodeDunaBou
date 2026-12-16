@@ -10,6 +10,9 @@ services:
     entrypoint: ["sh", "/config/entrypoint.sh"]
     environment:
       REGISTRATION_SHARED_SECRET: ${REGISTRATION_SHARED_SECRET}
+      MARTA_PASSWORD: ${MARTA_PASSWORD}
+      JOAN_PASSWORD: ${JOAN_PASSWORD}
+      LAIA_PASSWORD: ${LAIA_PASSWORD}
     volumes:
       - ./serveis/xat:/config:ro
     ports:
@@ -40,6 +43,8 @@ services:
     entrypoint: ["sh", "/terminal/entrypoint.sh"]
     environment:
       HOMESERVER: http://172.30.0.10:8008
+      JOAN_PASSWORD: ${JOAN_PASSWORD}
+      MISSATGE: Bon dia des del terminal
     volumes:
       - ./serveis/terminal:/terminal:ro
     depends_on:

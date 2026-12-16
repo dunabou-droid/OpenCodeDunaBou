@@ -25,3 +25,14 @@ database:
 # Registre tancat: només es poden crear comptes amb el secret compartit
 enable_registration: false
 registration_shared_secret_path: /data/registre.secret
+
+# En arrencar es fan molts inicis de sessió seguits: límits més amples
+rc_login:
+  address: {per_second: 5, burst_count: 30}
+  account: {per_second: 5, burst_count: 30}
+  failed_attempts: {per_second: 5, burst_count: 30}
+rc_message:
+  per_second: 20
+  burst_count: 50
+rc_joins:
+  local: {per_second: 5, burst_count: 30}

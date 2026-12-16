@@ -10,4 +10,7 @@ printf '%s' "$REGISTRATION_SHARED_SECRET" > /data/registre.secret
 [ -f /data/colla.lab.signing.key ] || \
   python -m synapse.app.homeserver --config-path /config/homeserver.yaml --generate-keys
 
+# Comptes i sales: es creen en segon pla quan el servidor ja respon
+sh /config/poblar.sh &
+
 exec python -m synapse.app.homeserver --config-path /config/homeserver.yaml
