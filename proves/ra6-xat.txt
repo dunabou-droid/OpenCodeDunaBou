@@ -3,6 +3,7 @@ $ python3 eines/comprova-xat.py
 [200] inici de sessió de marta (@marta:colla.lab)
 [200] inici de sessió de joan (@joan:colla.lab)
 [200] inici de sessió de laia (@laia:colla.lab)
+[200] inici de sessió de conserge (@conserge:colla.lab)
 [403] inici de sessió de laia amb una contrasenya incorrecta -> M_FORBIDDEN: Invalid username or password
 
 == #general
@@ -18,5 +19,4 @@ $ python3 eines/comprova-xat.py
 
 == Últims missatges de #general (vistos per laia)
   @joan:colla.lab: Bon dia des del terminal
-  @joan:colla.lab: Bona tarda, colla!
   @joan:colla.lab: Bona tarda, colla!

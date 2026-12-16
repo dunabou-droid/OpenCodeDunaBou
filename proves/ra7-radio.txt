@@ -1,0 +1,35 @@
+$ sh eines/comprova-radio.sh
+
+$ docker compose ps radio emissora web
+SERVICE    STATE     PORTS
+emissora   running   
+radio      running   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+web        running   0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+
+$ curl -s http://localhost:8000/status-json.xsl  (camps de la font)
+listenurl: http://localhost:8000/directe
+server_name: Radio de la colla
+server_type: audio/mpeg
+
+$ curl -s -m 3 -D - -o /dev/null http://localhost:8000/directe
+HTTP/1.1 200 OK
+Content-Type: audio/mpeg
+icy-name:Radio de la colla
+
+$ curl -s -o /dev/null -w '%{http_code}' -u admin:incorrecta http://localhost:8000/admin/stats
+401
+
+$ curl -s -o /dev/null -w '%{http_code}' -u admin:<contrasenya de .env> http://localhost:8000/admin/stats
+200
+
+$ curl -s -m 4 http://localhost:8000/directe -o directe.mp3 && ffprobe ... directe.mp3
+stream|codec_name=mp3|sample_rate=44100|channels=2|bit_rate=128000
+
+$ curl -s http://localhost:8081/ | grep '<audio'
+<audio controls preload="none" src="/directe"></audio>
+<audio controls preload="none" src="/fitxers/episodi-1.mp3"></audio>
+<audio controls preload="none" src="/fitxers/episodi-2.mp3"></audio>
+
+$ curl -s -m 3 -D - -o /dev/null http://localhost:8081/directe
+HTTP/1.1 200 OK
+Content-Type: audio/mpeg

@@ -1,0 +1,43 @@
+$ sh eines/comprova-conserge.sh
+
+$ docker compose ps ia bot
+SERVICE   STATE     PORTS
+bot       running   
+ia        running   
+
+$ docker compose exec bot: GET http://172.30.0.13:4096/api/session sense i amb contrasenya
+sense contrasenya: 401
+amb contrasenya: 200
+
+$ docker compose exec ia ls -A /colla
+.opencode
+README.md
+openspec
+
+$ docker compose exec ia touch /colla/README.md
+touch: /colla/README.md: Read-only file system
+
+$ docker compose exec ia opencode debug agents  (permisos de l'agent conserge)
+model: google/gemini-3.5-flash-lite
+  *          *               allow
+  read       *.env           ask
+  read       *.env.*         ask
+  read       *.env.example   allow
+  *          *               deny
+  read       *               allow
+  list       *               allow
+  glob       *               allow
+  grep       *               allow
+  edit       *               deny
+  shell      *               deny
+  webfetch   *               deny
+  websearch  *               deny
+  subagent   *               deny
+  todowrite  *               deny
+  browser    *               deny
+  skill      browser         deny
+
+$ docker compose logs bot | tail -3
+[11:44:55] esperant el xat: HTTP Error 403: Forbidden
+[11:45:00] sessió iniciada com a @conserge:colla.lab
+[11:45:00] escoltant #conserge:colla.lab !b11oyGuwn4U2BhVXbf5GCe3MA-HOLFAtphmxf-yyByI amb el model google/gemini-3.5-flash-lite

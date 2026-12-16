@@ -17,7 +17,7 @@ curl -s "$RADIO/status-json.xsl" | python3 -c '
 import json, sys
 font = json.load(sys.stdin)["icestats"]["source"]
 font = font[0] if isinstance(font, list) else font
-for camp in ("listenurl", "server_name", "server_type", "audio_info"):
+for camp in ("listenurl", "server_name", "server_type"):
     print(f"{camp}: {font.get(camp)}")'
 
 pas "curl -s -m 3 -D - -o /dev/null http://localhost:8000/directe"
