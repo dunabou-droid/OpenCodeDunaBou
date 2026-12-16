@@ -1,0 +1,27 @@
+# Synapse de colla.lab
+server_name: "colla.lab"
+public_baseurl: "http://localhost:8008/"
+pid_file: /data/homeserver.pid
+signing_key_path: /data/colla.lab.signing.key
+media_store_path: /data/media
+log_config: /config/log.yaml
+report_stats: false
+trusted_key_servers: []
+suppress_key_server_warning: true
+
+listeners:
+  - port: 8008
+    type: http
+    tls: false
+    bind_addresses: ["0.0.0.0"]
+    resources:
+      - names: [client, federation]
+
+database:
+  name: sqlite3
+  args:
+    database: /data/colla.db
+
+# Registre tancat: només es poden crear comptes amb el secret compartit
+enable_registration: false
+registration_shared_secret_path: /data/registre.secret

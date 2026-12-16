@@ -1,0 +1,58 @@
+# Plataforma de comunicació de la colla (colla.lab)
+# Secrets: fitxer .env. No hi ha volums amb nom: tot es crea quan arrenquen els contenidors.
+
+services:
+
+  ## ---------- Missatgeria (RA6) ----------
+
+  xat:
+    image: matrixdotorg/synapse:v1.165.0
+    entrypoint: ["sh", "/config/entrypoint.sh"]
+    environment:
+      REGISTRATION_SHARED_SECRET: ${REGISTRATION_SHARED_SECRET}
+    volumes:
+      - ./serveis/xat:/config:ro
+    ports:
+      - "8008:8008"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8008/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+    networks:
+      colla:
+        ipv4_address: 172.30.0.10
+
+  element:
+    image: vectorim/element-web:v1.12.35
+    volumes:
+      - ./serveis/element/config.json:/app/config.json:ro
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    networks:
+      colla:
+        ipv4_address: 172.30.0.11
+
+  terminal:
+    image: matrixcommander/matrix-commander:8.0.6
+    entrypoint: ["sh", "/terminal/entrypoint.sh"]
+    environment:
+      HOMESERVER: http://172.30.0.10:8008
+    volumes:
+      - ./serveis/terminal:/terminal:ro
+    depends_on:
+      xat:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      colla:
+        ipv4_address: 172.30.0.12
+
+networks:
+  colla:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
