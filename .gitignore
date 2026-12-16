@@ -1,0 +1,5 @@
+# fitxers del sistema i temporals
+.DS_Store
+*.zip
+*.tmp
+proves/tmp/

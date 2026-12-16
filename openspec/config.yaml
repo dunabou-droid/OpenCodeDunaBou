@@ -1,0 +1,18 @@
+schema: spec-driven
+
+context: |
+  Language: ca
+  All artifacts must be written in ca.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Projecte: plataforma de comunicació de la colla (domini colla.lab) amb Docker Compose.
+  Llegeix AGENTS.md abans de proposar o aplicar res.
+
+rules:
+  proposal:
+    - Explica per què cal el change abans de dir què canvia
+    - Digues què queda fora del change
+  specs:
+    - Cada requisit té com a mínim un escenari
+    - Cada escenari diu l'ordre, la URL o el pas del client que el comprova i el resultat exacte que s'espera
+  tasks:
+    - L'última secció de tasques és sempre la verificació amb docker compose
