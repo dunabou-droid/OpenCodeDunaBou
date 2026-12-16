@@ -229,3 +229,117 @@ Conversa a `#conserge` amb el compte de laia, amb una pregunta normal i dues pet
 - Si el conserge no respon, mira `docker compose logs bot`. «API key not valid» vol dir que la clau de `.env` no és bona. Els errors de quota es resolen sols al cap d'una estona.
 - No escriguis mai contrasenyes al README ni a `openspec/`: el conserge els llegeix i les podria repetir.
 - Els missatges viuen dins del contenidor `xat`: si es recrea, es perden (comptes i sales es tornen a crear sols). Si cal conservar-los, s'hauria de muntar `/data` en una carpeta.
+
+## RA7 · Ràdio en directe i podcast
+
+> Changes: `radio-icecast`, `podcast-rss`
+
+| Servei | Imatge | IP | Port |
+|---|---|---|---|
+| radio | `libretime/icecast:2.5.0` | 172.30.0.40 | 8000:8000 |
+| emissora | `linuxserver/ffmpeg:9.0.2` | 172.30.0.41 | — |
+| web | `nginx:1.27-alpine` | 172.30.0.50 | 8081:80 |
+
+### Com funciona
+
+**Directe.**
+
+```text
+material/emissora-musica.wav
+        │
+        ▼
+emissora (ffmpeg) ──MP3 128 kbps──► radio (Icecast) /directe ──► reproductors (VLC, mpv...)
+                                          │
+                                          └──► web (nginx) /directe ──► navegador
+```
+
+- **Qui envia:** `emissora` llegeix el WAV en bucle a velocitat real (`-re -stream_loop -1`), el converteix a MP3 (128 kbps, 44,1 kHz, estèreo) i l'envia a `icecast://172.30.0.40:8000/directe` amb la contrasenya de font.
+- **Qui reparteix:** Icecast publica el punt de muntatge `/directe` (`audio/mpeg`) a tots els oients. La seva pàgina d'administració demana usuari i contrasenya.
+- **Qui escolta:** qualsevol reproductor a `http://localhost:8000/directe`, o el navegador a `http://localhost:8081`. nginx passa `/directe` cap a Icecast perquè la pàgina el reprodueixi des del mateix origen.
+
+**Podcast.** Els dos episodis WAV s'han convertit a MP3 (96 kbps, mono, 44,1 kHz) amb `eines/converteix.sh`. `eines/genera-rss.py` escriu `podcast.xml` amb la mida i la durada reals de cada fitxer. nginx serveix el canal com a `application/xml` i els episodis com a `audio/mpeg`.
+
+### Proves
+
+Directe, administració i pàgina web (`eines/comprova-radio.sh`):
+
+<!-- proves/ra7-radio.txt -->
+```console
+$ sh eines/comprova-radio.sh
+
+$ docker compose ps radio emissora web
+SERVICE    STATE     PORTS
+emissora   running   
+radio      running   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+web        running   0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+
+$ curl -s http://localhost:8000/status-json.xsl  (camps de la font)
+listenurl: http://localhost:8000/directe
+server_name: Radio de la colla
+server_type: audio/mpeg
+
+$ curl -s -m 3 -D - -o /dev/null http://localhost:8000/directe
+HTTP/1.1 200 OK
+Content-Type: audio/mpeg
+icy-name:Radio de la colla
+
+$ curl -s -o /dev/null -w '%{http_code}' -u admin:incorrecta http://localhost:8000/admin/stats
+401
+
+$ curl -s -o /dev/null -w '%{http_code}' -u admin:<contrasenya de .env> http://localhost:8000/admin/stats
+200
+
+$ curl -s -m 4 http://localhost:8000/directe -o directe.mp3 && ffprobe ... directe.mp3
+stream|codec_name=mp3|sample_rate=44100|channels=2|bit_rate=128000
+
+$ curl -s http://localhost:8081/ | grep '<audio'
+<audio controls preload="none" src="/directe"></audio>
+<audio controls preload="none" src="/fitxers/episodi-1.mp3"></audio>
+<audio controls preload="none" src="/fitxers/episodi-2.mp3"></audio>
+
+$ curl -s -m 3 -D - -o /dev/null http://localhost:8081/directe
+HTTP/1.1 200 OK
+Content-Type: audio/mpeg
+```
+<!-- fi -->
+
+Canal del podcast i episodis (extracte de `proves/ra8-podcast-video.txt`):
+
+```console
+$ curl -s http://localhost:8081/podcast.xml | grep -E '<title>|<enclosure'
+<title>Podcast de la colla</title>
+<title>Episodi 1</title>
+<enclosure url="http://localhost:8081/fitxers/episodi-1.mp3" length="153644" type="audio/mpeg"/>
+<title>Episodi 2</title>
+<enclosure url="http://localhost:8081/fitxers/episodi-2.mp3" length="159599" type="audio/mpeg"/>
+
+$ curl -sI http://localhost:8081/fitxers/episodi-1.mp3
+HTTP/1.1 200 OK
+Content-Type: audio/mpeg
+Content-Length: 153644
+Accept-Ranges: bytes
+```
+
+### Com s'hi accedeix
+
+**Escoltar el directe amb un reproductor de l'ordinador:**
+
+- **VLC:** menú *Mitjà → Obre un flux de xarxa…* (Ctrl+N), escriu `http://localhost:8000/directe` i prem *Reprodueix*.
+- **mpv o ffplay** (terminal): `mpv http://localhost:8000/directe` o `ffplay -nodisp http://localhost:8000/directe`.
+- **Navegador:** `http://localhost:8081` i prem ▶ al reproductor de la secció «Ràdio».
+
+**Subscriure's al podcast:** l'adreça del canal és `http://localhost:8081/podcast.xml`.
+
+- **gPodder:** *Subscripcions → Afegeix un podcast per URL* i enganxa l'adreça.
+- **VLC:** a la barra lateral, *Podcasts* → botó **+** → enganxa l'adreça. Els episodis surten a la llista.
+- **Apple Podcasts (Mac):** *Fitxer → Segueix un programa per URL…*
+
+L'aplicació mostra «Podcast de la colla» amb l'Episodi 1 i l'Episodi 2. Quan se n'hi afegeixin de nous, els descarregarà sola.
+
+### Consells per a l'administració
+
+- Les contrasenyes de font i d'administració d'Icecast són a `.env`. Canvia-les si el servidor surt de la xarxa del laboratori.
+- Si el directe calla, mira `docker compose logs emissora`. Si ffmpeg no es pot connectar a la ràdio, el contenidor es reinicia sol fins que ho aconsegueix.
+- Per veure quanta gent escolta: `http://localhost:8000/admin/stats` (usuari `admin`, contrasenya a `.env`).
+- Per afegir un episodi: deixa el WAV a `material/`, afegeix-lo a `eines/converteix.sh` i a `eines/genera-rss.py` i executa `sh eines/converteix.sh`. Així el `length` de l'RSS sempre coincidirà amb el fitxer.
+- Si una aplicació de podcasts no veu els episodis, comprova que l'`enclosure` té una URL completa (amb `http://`) i que respon `200`.
